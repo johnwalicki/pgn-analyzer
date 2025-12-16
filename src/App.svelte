@@ -9,6 +9,11 @@
  let myState = $state({error : ""});
 
  function getHostAndCredentials() {
+   var parts = window.location.pathname.split("/");
+   if (parts && parts.length >= 3 && parts[1] == "machine") {
+     myState.machineId = parts[2];
+   }
+
    var qs = new URLSearchParams(window.location.search);
    var qHost = qs.get("host");
    var qKey = qs.get("api-key") || qs.get("apiKey") || qs.get("key");
@@ -17,11 +22,8 @@
      return [qHost, {type: 'api-key', payload: qKey, authEntity: qEntity}];
    }
 
-   var parts = window.location.pathname.split("/");
-   if (parts && parts.length >= 3 && parts[1] == "machine") {
-     var machineId = parts[2];
-     myState.machineId = machineId;
-     var x = getCookie(machineId);
+   if (myState.machineId) {
+     var x = getCookie(myState.machineId);
      if (x) {
        var x = JSON.parse(x);
        return [x.hostname, {type: 'api-key', payload: x.key, authEntity: x.id}];
@@ -31,6 +33,7 @@
    var x = getCookie("default-host");
    if (x && x != "") {
      var x = JSON.parse(x);
+     myState.machineId = x.machineId;
      return [x.hostname, {type: 'api-key', payload: x.key, authEntity: x.id}];
    }
 
@@ -81,7 +84,7 @@
   </h1>
   
   {#if myState.host}
-    <Main host={myState.host} credentials={myState.credentials} />
+    <Main host={myState.host} credentials={myState.credentials} machineId={myState.machineId} />
   {:else}
     No host found, want to specify a default?<br>
     Host: <input id="in_host"><br>
